@@ -1,0 +1,42 @@
+version: '3.9'
+
+services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${DB_NAME:-aero_db}
+      MYSQL_USER: ${DB_USER:-aero_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-aero_pass}
+    ports:
+      - '${DB_PORT:-3306}:3306'
+    volumes:
+      - db_data:/var/lib/mysql
+
+  app:
+    build: .
+    restart: always
+    depends_on:
+      - db
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-aero_db}
+      DB_USER: ${DB_USER:-aero_user}
+      DB_PASSWORD: ${DB_PASSWORD:-aero_pass}
+      JWT_SECRET: ${JWT_SECRET:-supersecret}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-superrefreshsecret}
+      JWT_EXPIRES_IN: '10m'
+      JWT_REFRESH_EXPIRES_IN: '7d'
+    ports:
+      - '8000:8000'
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+      - ./uploads:/usr/src/app/uploads
+
+volumes:
+  db_data:
